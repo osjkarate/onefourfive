@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonic Function Trainer - Circle of Fifths</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-[#4285F4] selection:text-white">
+
+    <!-- Header / Title -->
+    <header class="w-full max-w-4xl mx-auto p-4 sm:p-6 flex justify-between items-center border-b border-zinc-900">
+        <div></div> <!-- Spacer for centering -->
+        <div class="flex items-center gap-3">
+            <!-- Mode Toggle Switcher Container (Clickable) -->
+            <div id="modeToggle" class="inline-flex p-1 bg-zinc-900 border border-zinc-800 rounded-xl cursor-pointer">
+                <button id="seqBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none bg-[#4285F4] text-white shadow-sm">
+                    Sequential
+                </button>
+                <button id="shuffleBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none text-zinc-400 hover:text-white">
+                    Shuffle
+                </button>
+            </div>
+        </div>
+        <!-- Reset Game Button -->
+        <div>
+            <button id="resetBtn" class="px-3 py-2 text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>Reset</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Chord Display Area -->
+    <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col items-center justify-center flex-grow">
+
+        <!-- Key Badge -->
+        <div class="mb-6 sm:mb-10 text-center">
+            <span id="keyBadge" class="text-base sm:text-lg uppercase tracking-widest px-6 py-2.5 rounded-full bg-zinc-900 text-zinc-200 font-extrabold border border-zinc-800 shadow-sm">C Major</span>
+        </div>
+
+        <!-- Chord Cards Container -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-6 items-center w-full max-w-3xl mb-8 sm:mb-12 min-w-0">
+
+            <!-- Dominant Chord (Left) -->
+            <div class="flex flex-col items-center justify-center p-4 sm:p-6 bg-zinc-900 border border-zinc-800 rounded-2xl transition-all shadow-lg min-w-0">
+                <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#EA4335] font-extrabold mb-1.5 truncate">Dominant</span>
+                <span id="domChord" class="text-3xl sm:text-4xl font-extrabold text-white truncate">G</span>
+                <span id="domRoman" class="text-[10px] sm:text-xs text-zinc-500 mt-1 font-mono font-bold">V</span>
+            </div>
+
+            <!-- Tonic Center (Middle) -->
+            <div class="flex flex-col items-center justify-center p-5 sm:p-8 bg-zinc-900 border-2 border-[#4285F4] rounded-3xl shadow-xl transform -translate-y-1 sm:-translate-y-2 min-w-0">
+                <span class="text-[11px] sm:text-xs uppercase tracking-wider text-[#4285F4] font-extrabold mb-2 truncate">Tonic Center</span>
+                <span id="tonicChord" class="text-5xl sm:text-7xl font-black text-white tracking-tight truncate">C</span>
+                <span id="tonicRoman" class="text-xs sm:text-sm text-zinc-400 mt-2 font-mono font-bold">I</span>
+            </div>
+
+            <!-- Subdominant Chord (Right) -->
+            <div class="flex flex-col items-center justify-center p-4 sm:p-6 bg-zinc-900 border border-zinc-800 rounded-2xl transition-all shadow-lg min-w-0">
+                <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#FBBC05] font-extrabold mb-1.5 truncate">Subdominant</span>
+                <span id="subChord" class="text-3xl sm:text-4xl font-extrabold text-white truncate">F</span>
+                <span id="subRoman" class="text-[10px] sm:text-xs text-zinc-500 mt-1 font-mono font-bold">IV</span>
+            </div>
+
+        </div>
+
+        <!-- Action Button -->
+        <button id="nextBtn" class="w-full max-w-md py-4 bg-[#4285F4] hover:bg-blue-600 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-base touch-manipulation">
+            <span>Next Key</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+        </button>
+
+    </main>
+
+    <!-- Game Progress Tracker Footer -->
+    <footer class="w-full max-w-4xl mx-auto p-4 sm:p-6 border-t border-zinc-900 flex flex-col gap-3 sm:gap-4">
+        <div class="flex justify-between items-center text-xs font-bold text-zinc-400 uppercase tracking-wider">
+            <span>Mastery Progress (<span id="progressPercent" class="text-[#34A853]">0%</span>)</span>
+            <span><span id="progressCount" class="text-white">0</span> / <span id="totalCount">0</span> Keys Completed</span>
+        </div>
+        <!-- XP Progress Bar -->
+        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+            <div id="progressBar" class="h-full bg-[#34A853] transition-all duration-300 w-0"></div>
+        </div>
+        <!-- Micro Node Grid -->
+        <div id="progressGrid" class="flex flex-wrap justify-center gap-2 mt-2 pt-1 pb-1 max-h-28 overflow-y-auto"></div>
+    </footer>
+
+    <script>
+        const chromaticPairs = [
+            { name: "C Major", tonic: "C", sub: "F", dom: "G", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "C Minor", tonic: "Cm", sub: "Fm", dom: "G", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "C# Major", tonic: "C#", sub: "F#", dom: "G#", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "C# Minor", tonic: "C#m", sub: "F#m", dom: "G#", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Db Major", tonic: "Db", sub: "Gb", dom: "Ab", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "D Major", tonic: "D", sub: "G", dom: "A", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "D Minor", tonic: "Dm", sub: "Gm", dom: "A", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "D# Minor", tonic: "D#m", sub: "G#m", dom: "A#", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Eb Major", tonic: "Eb", sub: "Ab", dom: "Bb", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "Eb Minor", tonic: "Ebm", sub: "Abm", dom: "Bb", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "E Major", tonic: "E", sub: "A", dom: "B", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "E Minor", tonic: "Em", sub: "Am", dom: "B", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "F Major", tonic: "F", sub: "Bb", dom: "C", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "F Minor", tonic: "Fm", sub: "Bbm", dom: "C", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "F# Major", tonic: "F#", sub: "B", dom: "C#", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "F# Minor", tonic: "F#m", sub: "Bm", dom: "C#", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Gb Major", tonic: "Gb", sub: "Cb", dom: "Db", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "G Major", tonic: "G", sub: "C", dom: "D", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "G Minor", tonic: "Gm", sub: "Cm", dom: "D", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "G# Minor", tonic: "G#m", sub: "C#m", dom: "D#", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Ab Major", tonic: "Ab", sub: "Db", dom: "Eb", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "Ab Minor", tonic: "Abm", sub: "Dbm", dom: "Eb", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "A Major", tonic: "A", sub: "D", dom: "E", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "A Minor", tonic: "Am", sub: "Dm", dom: "E", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "A# Minor", tonic: "A#m", sub: "D#m", dom: "F", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Bb Major", tonic: "Bb", sub: "Eb", dom: "F", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "Bb Minor", tonic: "Bbm", sub: "Ebm", dom: "F", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "B Major", tonic: "B", sub: "E", dom: "F#", tonicRoman: "I", subRoman: "IV", domRoman: "V" },
+            { name: "B Minor", tonic: "Bm", sub: "Em", dom: "F#", tonicRoman: "i", subRoman: "iv", domRoman: "V (Major)" },
+            { name: "Cb Major", tonic: "Cb", sub: "Fb", dom: "Gb", tonicRoman: "I", subRoman: "IV", domRoman: "V" }
+        ];
+
+        let currentIndex = 0;
+        let currentRandomIdx = 0;
+        let isRandom = false;
+        let finishedKeys = new Set();
+        let shufflePool = [];
+
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const modeToggle = document.getElementById('modeToggle');
+        const seqBtn = document.getElementById('seqBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const keyBadge = document.getElementById('keyBadge');
+        const tonicChord = document.getElementById('tonicChord');
+        const subChord = document.getElementById('subChord');
+        const domChord = document.getElementById('domChord');
+        const tonicRoman = document.getElementById('tonicRoman');
+        const subRoman = document.getElementById('subRoman');
+        const domRoman = document.getElementById('domRoman');
+        const progressGrid = document.getElementById('progressGrid');
+        const progressCount = document.getElementById('progressCount');
+        const totalCount = document.getElementById('totalCount');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+
+        totalCount.innerText = chromaticPairs.length;
+
+        function resetShufflePool() {
+            // Only add indices that are NOT in finishedKeys
+            shufflePool = [];
+            for (let i = 0; i < chromaticPairs.length; i++) {
+                if (!finishedKeys.has(i)) {
+                    shufflePool.push(i);
+                }
+            }
+
+            // If all keys are finished, clear finishedKeys and reset pool fully
+            if (shufflePool.length === 0) {
+                finishedKeys.clear();
+                shufflePool = chromaticPairs.map((_, index) => index);
+            }
+
+            // Shuffle the pool
+            for (let i = shufflePool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shufflePool[i], shufflePool[j]] = [shufflePool[j], shufflePool[i]];
+            }
+        }
+
+        function renderTracker() {
+            progressGrid.innerHTML = '';
+            const activeIdx = isRandom ? currentRandomIdx : currentIndex;
+            chromaticPairs.forEach((item, idx) => {
+                const node = document.createElement('button');
+                const isCurrent = activeIdx === idx;
+                node.className = `w-7 h-7 rounded-md text-[8px] font-bold flex items-center justify-center transition-all cursor-pointer ${
+                    isCurrent
+                        ? 'bg-zinc-800 text-white ring-2 ring-zinc-600 shadow-sm'
+                        : finishedKeys.has(idx)
+                            ? 'bg-[#34A853]/20 text-[#34A853] border border-[#34A853]/30'
+                            : 'bg-zinc-900 text-zinc-600 border border-zinc-800 hover:border-zinc-700 hover:text-zinc-400'
+                }`;
+                node.innerText = item.tonic;
+                node.title = item.name;
+
+                node.addEventListener('click', () => {
+                    if (isRandom) {
+                        currentRandomIdx = idx;
+                    } else {
+                        currentIndex = idx;
+                    }
+                    updateDisplay(false);
+                });
+
+                progressGrid.appendChild(node);
+            });
+
+            progressCount.innerText = finishedKeys.size;
+            const percentage = Math.round((finishedKeys.size / chromaticPairs.length) * 100);
+            progressBar.style.width = `${percentage}%`;
+            progressPercent.innerText = `${percentage}%`;
+        }
+
+        function getNextIndex() {
+            if (isRandom) {
+                if (shufflePool.length === 0) {
+                    resetShufflePool();
+                }
+                currentRandomIdx = shufflePool.pop();
+                return currentRandomIdx;
+            } else {
+                currentIndex = (currentIndex + 1) % chromaticPairs.length;
+                if (currentIndex === 0) {
+                    finishedKeys.clear();
+                }
+                return currentIndex;
+            }
+        }
+
+        function updateDisplay(markAsFinished = true) {
+            const activeIdx = isRandom ? currentRandomIdx : currentIndex;
+            const current = chromaticPairs[activeIdx];
+
+            keyBadge.innerText = current.name;
+            tonicChord.innerText = current.tonic;
+            subChord.innerText = current.sub;
+            domChord.innerText = current.dom;
+
+            tonicRoman.innerText = current.tonicRoman;
+            subRoman.innerText = current.subRoman;
+            domRoman.innerText = current.domRoman;
+
+            if (markAsFinished) {
+                finishedKeys.add(activeIdx);
+            }
+
+            renderTracker();
+        }
+
+        function toggleMode() {
+            isRandom = !isRandom;
+            if (isRandom) {
+                shuffleBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none bg-[#4285F4] text-white shadow-sm";
+                seqBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none text-zinc-400 hover:text-white";
+
+                resetShufflePool();
+                shufflePool = shufflePool.filter(idx => idx !== currentIndex);
+                currentRandomIdx = currentIndex;
+            } else {
+                seqBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none bg-[#4285F4] text-white shadow-sm";
+                shuffleBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all pointer-events-none text-zinc-400 hover:text-white";
+
+                currentIndex = currentRandomIdx;
+            }
+            renderTracker();
+        }
+
+        function resetGame() {
+            finishedKeys.clear();
+            currentIndex = 0;
+            if (isRandom) {
+                resetShufflePool();
+                currentRandomIdx = shufflePool.pop();
+            }
+            updateDisplay(true);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            getNextIndex();
+            updateDisplay(true);
+        });
+
+        modeToggle.addEventListener('click', toggleMode);
+        resetBtn.addEventListener('click', resetGame);
+
+        resetShufflePool();
+        currentIndex = 0;
+        currentRandomIdx = shufflePool.pop();
+        updateDisplay(true);
+    </script>
+</body>
+</html>
